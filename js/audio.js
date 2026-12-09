@@ -54,6 +54,7 @@ A.laugh=()=>{for(let i=0;i<7;i++)A.blip(118-i*7,.22,'sawtooth',.55,-34,i*.21)};
 A.duck=v=>{duck=v;applyVol()};
 /* where the radio is: which song, how many seconds in — the game listens for each song's moment */
 A.radioPos=()=>{
+  if(devil)return null;
   if(playing&&ready){try{return{i:ti,t:yt.getCurrentTime(),at:TRACKS[ti].vibe}}catch(e){}}
   if(!AC||!started)return null;let t=(AC.currentTime-t0)%787;
   for(let i=0;i<3;i++){const d=[254,280,253][i];if(t<d)return{i,t,at:TRACKS[i].vibe};t-=d}return null};
@@ -84,6 +85,8 @@ function stopSynth(){synthOn=false;clearTimeout(synthTimer);if(mus)mus.gain.setT
    (1: "you really hurt me" · 2: the "pa pa pa pa" near the end · 3: the verse where About Today gives way) */
 const TRACKS=[{id:'5_FeK91k2cQ',start:0,cut:9,vibe:150},{id:'BWdekh6Jt4g',start:0,cut:9,vibe:205},{id:'Ef1nJWtkprU',start:0,cut:0,vibe:103}];
 const FADE=2.5;
+// played whole and on a loop, only while the hero is in devil form
+const DEVIL_ID='gCnqEi-ruNU';let devil=false;
 // fine-tune by ear without editing: add ?cut1=12&cut2=6&vibe1=150&vibe2=205&vibe3=103 (seconds) to the page address
 {const q=new URLSearchParams(location.search);TRACKS.forEach((t,i)=>{const c=parseFloat(q.get('cut'+(i+1))),st=parseFloat(q.get('start'+(i+1)));if(c>=0)t.cut=c;if(st>=0)t.start=st;const vb=parseFloat(q.get('vibe'+(i+1)));if(vb>=0)t.vibe=vb})}
 let yt=null,ready=false,playing=false,ti=0,fade=1,started=false,duck=1,t0=0;const bad=new Set();
@@ -94,6 +97,7 @@ function setTitle(s){$('rtitle').textContent=s;$('rtitle').title=s}
 function fail(why){if(playing)return;setTitle(why||'YouTube is blocked on this page — humming instead');startSynth()}
 function next(){
   if(!yt||!ready)return;
+  if(devil){fade=1;applyVol();try{yt.loadVideoById({videoId:DEVIL_ID,startSeconds:0})}catch(e){}return}
   for(let k=0;k<TRACKS.length;k++){ti=(ti+1)%TRACKS.length;if(!bad.has(ti))break}
   if(bad.size>=TRACKS.length){playing=false;fail('these videos refuse to be embedded — humming instead');return}
   fade=1;applyVol();try{yt.loadVideoById({videoId:TRACKS[ti].id,startSeconds:TRACKS[ti].start})}catch(e){}
@@ -105,24 +109,25 @@ A.startRadio=()=>{
     try{yt=new YT.Player('ytp',{width:220,height:220,videoId:TRACKS[0].id,
       playerVars:{start:TRACKS[0].start,autoplay:1,controls:0,disablekb:1,playsinline:1,rel:0,iv_load_policy:3,origin:location.origin},
       events:{
-        onReady:e=>{ready=true;applyVol();try{e.target.playVideo()}catch(_){}},
+        onReady:e=>{ready=true;applyVol();try{if(devil)next();else e.target.playVideo()}catch(_){}},
         onStateChange:e=>{
           if(e.data===1){const first=!playing;playing=true;if(synthOn)stopSynth();let t='';try{t=yt.getVideoData().title}catch(_){}
             setTitle(t||('song '+(ti+1)));if(first&&G.say)G.say('OLD RADIO',G.pick(G.V.radio),true)}
-          if(e.data===0)next();
+          if(e.data===0){if(devil){try{yt.seekTo(0,true);yt.playVideo()}catch(_){}}else next()}
         },
-        onError:()=>{bad.add(ti);next()}
+        onError:()=>{if(devil){devil=false;setTitle('the other song would not play')}else bad.add(ti);next()}
       }});}catch(e){fail()}
   };
   const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>fail();document.head.appendChild(s);
 };
 setInterval(()=>{ // fade out and leave before each video's outro
-  if(!playing||!ready)return;let d=0,c=0;try{d=yt.getDuration();c=yt.getCurrentTime()}catch(e){return}
+  if(!playing||!ready||devil)return;let d=0,c=0;try{d=yt.getDuration();c=yt.getCurrentTime()}catch(e){return}
   if(!(d>60)||!TRACKS[ti].cut)return; // cut:0 = play the whole video, untouched
   const rem=d-c-TRACKS[ti].cut;
   if(rem<=0){next();return}
   const f=clamp(rem/FADE,0,1);if(f!==fade){fade=f;applyVol()}
 },250);
+A.devilRadio=on=>{on=!!on;if(devil===on)return;devil=on;if(yt&&ready)next()};
 A.toggleMute=()=>{muted=!muted;applyVol();if(yt&&ready){try{muted?yt.mute():yt.unMute()}catch(_){}}return muted};
 addEventListener('DOMContentLoaded',()=>{
   $('rnext').onclick=()=>{if(playing)next()};

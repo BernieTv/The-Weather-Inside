@@ -31,6 +31,8 @@ The Weather Inside is a horde shooter rendered as a moving oil painting. The ene
 - **Five minutes.** The rain stops and someone comes down from above. Every thought in sight dissolves into light, he speaks, and he leaves the hero the holy plasma gun for 30 seconds. Then the hero sits on the wet stones and cries for 10 seconds, untouchable, while the enemies wait at the edge of the light.
 - **Ten minutes.** Every lamp goes out and something rises from under the square with an offer: three machines that cannot be hurt, for the part of you that minds. Accept, and the hero changes: double damage, morale becomes a thirst that drains and is fed only by kills, and the dawn goes back down. Or say no.
 
+While the hero is in devil form the radio plays one extra song on a loop (`gCnqEi-ruNU`), uncut, and goes back to the usual three when the run ends.
+
 ## Controls
 
 | Input | Action |

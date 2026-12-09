@@ -99,7 +99,7 @@ function reset(){
   T=0;kills=0;level=1;xp=0;xpNeed=5;pending=0;spawnAcc=0;surgeAt=26;bossAt=95;bossN=0;boss=null;shake=0;hurtFlash=0;goldFlash=0;hitstop=0;
   cam.x=p.x;cam.y=p.y;taken={};streakT=0;streakN=0;bestStreak=0;idleT=0;lowSaid=0;dawnIdx=0;dawnBonus=0;nextKillSay=25;
   tram=null;tramAt=38;phone=null;phoneAt=42;callI=0;callOrder=G.CALLS.map((_,i)=>i).sort(()=>Math.random()-.5);flashAt=18;cathSaid=false;saidOnce={};
-  ev=null;vibe=null;vibeArm=[1,1,1];bots=[];done={};holyL=0;darkL=0;dawnK=1;caption=null;pit=null;if(A.duck)A.duck(1);
+  ev=null;vibe=null;vibeArm=[1,1,1];bots=[];done={};holyL=0;darkL=0;dawnK=1;caption=null;pit=null;if(A.duck)A.duck(1);if(A.devilRadio)A.devilRadio(false);
   logEl.innerHTML='';for(let i=0;i<13;i++)scarf.push({x:p.x,y:p.y-40});
   hudWeapons();
 }
@@ -295,7 +295,7 @@ function events(dt){
     while(ev.s<D_LINES.length&&t>=D_LINES[ev.s][0]){const l=D_LINES[ev.s++];say(l[1],l[2],true)}
     if(t>=11.6)openPact()}
   else if(ev&&(ev.k==='turn'||ev.k==='leave')){const t=(ev.t+=dt);p.god=true;lock=t<2.4;scare=ev.k==='leave'||t<.7;
-    if(ev.k==='turn'&&t>=.7&&!ev.did){ev.did=1;p.devil=true;p.dmg*=2;p.speed*=1.15;p.hp=p.maxhp;hurtFlash=1.4;shake=22;A.boom(1.6);A.laugh();A.duck(.7);
+    if(ev.k==='turn'&&t>=.7&&!ev.did){ev.did=1;p.devil=true;p.dmg*=2;p.speed*=1.15;p.hp=p.maxhp;hurtFlash=1.4;shake=22;A.boom(1.6);A.laugh();A.duck(1);A.devilRadio(true);
       for(let i=0;i<3;i++)bots.push({x:pit.x+(i-1)*70,y:pit.y+20,a:0,cd:0,ph:i*2.1});
       paint(p.x,p.y,BLOOD,60,2);say('UNDER THE SQUARE','“Good. Doesn’t that feel like nothing? Nothing is what you asked for.”',true);
       setTimeout(()=>say('TENDERNESS','…',true),2600);setTimeout(()=>say('VISCERA','You are so thirsty. You have never been this thirsty. It is in the teeth. They are full of it — go and get it — GO —',true),5200)}
@@ -379,7 +379,7 @@ function closeCall(){$('oCall').classList.remove('show');$('cOpts')._close=false
 /* ───────── death: the session report ───────── */
 let breathIv=null;const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function die(){
-  state='dead';p.hp=0;if(A.duck)A.duck(1);paint(p.x,p.y,['#e8502f','#e3ad45','#58b3ab','#e6dcc6'],70,1.9);for(let i=0;i<14;i++)decal(p.x+rnd(-30,30),p.y+rnd(-18,18),pick(['#e8502f','#e3ad45','#58b3ab']),rnd(8,20));
+  state='dead';p.hp=0;if(A.duck)A.duck(1);if(A.devilRadio)A.devilRadio(false);paint(p.x,p.y,['#e8502f','#e3ad45','#58b3ab','#e6dcc6'],70,1.9);for(let i=0;i<14;i++)decal(p.x+rnd(-30,30),p.y+rnd(-18,18),pick(['#e8502f','#e3ad45','#58b3ab']),rnd(8,20));
   shake=16;A.blip(220,1.8,'triangle',.5,-120);$('cath').classList.remove('ready');
   const nb=T>best;if(nb){best=T;try{localStorage.setItem('twi_best',String(T))}catch(e){}}
   $('dLine').textContent=(p.devil?'You lasted {t}. The three machines are still out there, working. They did not notice you stop.':pick(G.ENDS)).replace('{t}',fmt(T)).replace('{k}',kills);
