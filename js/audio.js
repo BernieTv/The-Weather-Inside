@@ -85,8 +85,8 @@ function stopSynth(){synthOn=false;clearTimeout(synthTimer);if(mus)mus.gain.setT
    (1: "you really hurt me" · 2: the "pa pa pa pa" near the end · 3: the verse where About Today gives way) */
 const TRACKS=[{id:'5_FeK91k2cQ',start:0,cut:9,vibe:150},{id:'BWdekh6Jt4g',start:0,cut:9,vibe:205},{id:'Ef1nJWtkprU',start:0,cut:0,vibe:103}];
 const FADE=2.5;
-// played whole and on a loop, only while the hero is in devil form
-const DEVIL_ID='gCnqEi-ruNU';let devil=false;
+// played whole, one after another, only while the hero is in devil form
+const DEVIL=['gCnqEi-ruNU','8iGiEM_xkgY','TIGTMODkq_w','VP-uqk5I8RI'];let devil=false,di=-1;const dbad=new Set();
 // fine-tune by ear without editing: add ?cut1=12&cut2=6&vibe1=150&vibe2=205&vibe3=103 (seconds) to the page address
 {const q=new URLSearchParams(location.search);TRACKS.forEach((t,i)=>{const c=parseFloat(q.get('cut'+(i+1))),st=parseFloat(q.get('start'+(i+1)));if(c>=0)t.cut=c;if(st>=0)t.start=st;const vb=parseFloat(q.get('vibe'+(i+1)));if(vb>=0)t.vibe=vb})}
 let yt=null,ready=false,playing=false,ti=0,fade=1,started=false,duck=1,t0=0;const bad=new Set();
@@ -97,7 +97,9 @@ function setTitle(s){$('rtitle').textContent=s;$('rtitle').title=s}
 function fail(why){if(playing)return;setTitle(why||'YouTube is blocked on this page — humming instead');startSynth()}
 function next(){
   if(!yt||!ready)return;
-  if(devil){fade=1;applyVol();try{yt.loadVideoById({videoId:DEVIL_ID,startSeconds:0})}catch(e){}return}
+  if(devil){if(dbad.size>=DEVIL.length){devil=false;setTitle('those songs would not play')}
+    else{for(let k=0;k<DEVIL.length;k++){di=(di+1)%DEVIL.length;if(!dbad.has(di))break}
+      fade=1;applyVol();try{yt.loadVideoById({videoId:DEVIL[di],startSeconds:0})}catch(e){}return}}
   for(let k=0;k<TRACKS.length;k++){ti=(ti+1)%TRACKS.length;if(!bad.has(ti))break}
   if(bad.size>=TRACKS.length){playing=false;fail('these videos refuse to be embedded — humming instead');return}
   fade=1;applyVol();try{yt.loadVideoById({videoId:TRACKS[ti].id,startSeconds:TRACKS[ti].start})}catch(e){}
@@ -113,9 +115,9 @@ A.startRadio=()=>{
         onStateChange:e=>{
           if(e.data===1){const first=!playing;playing=true;if(synthOn)stopSynth();let t='';try{t=yt.getVideoData().title}catch(_){}
             setTitle(t||('song '+(ti+1)));if(first&&G.say)G.say('OLD RADIO',G.pick(G.V.radio),true)}
-          if(e.data===0){if(devil){try{yt.seekTo(0,true);yt.playVideo()}catch(_){}}else next()}
+          if(e.data===0)next();
         },
-        onError:()=>{if(devil){devil=false;setTitle('the other song would not play')}else bad.add(ti);next()}
+        onError:()=>{if(devil)dbad.add(di);else bad.add(ti);next()}
       }});}catch(e){fail()}
   };
   const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>fail();document.head.appendChild(s);
@@ -127,7 +129,7 @@ setInterval(()=>{ // fade out and leave before each video's outro
   if(rem<=0){next();return}
   const f=clamp(rem/FADE,0,1);if(f!==fade){fade=f;applyVol()}
 },250);
-A.devilRadio=on=>{on=!!on;if(devil===on)return;devil=on;if(yt&&ready)next()};
+A.devilRadio=on=>{on=!!on;if(devil===on)return;devil=on;di=-1;if(yt&&ready)next()};
 A.toggleMute=()=>{muted=!muted;applyVol();if(yt&&ready){try{muted?yt.mute():yt.unMute()}catch(_){}}return muted};
 addEventListener('DOMContentLoaded',()=>{
   $('rnext').onclick=()=>{if(playing)next()};
