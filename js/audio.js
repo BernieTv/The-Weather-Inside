@@ -37,7 +37,26 @@ A.bell=()=>{for(let i=0;i<4;i++){A.blip(1320,.5,'triangle',.3,0,i*.32);A.blip(19
 A.ring=(v=1)=>{for(let i=0;i<8;i++){A.blip(880,.05,'square',.1*v,0,i*.06);A.blip(1100,.05,'square',.08*v,0,i*.06+.03)}};
 A.chime=()=>{[392,523.25,659.25].forEach((f,i)=>A.blip(f,.7,'triangle',.4,0,i*.09))};
 A.swell=()=>{[196,293.66,392,587.33,783.99].forEach((f,i)=>A.blip(f,2.2,'triangle',.34,0,i*.07));A.thud(.6,400,1.4)};
-A.rumble=(on)=>{};
+/* long voices for the two visitations */
+function pad(freqs,dur,type,vol,att,cut,det=6){
+  if(!AC||muted)return;const t=AC.currentTime,lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut;lp.connect(sfx);
+  freqs.forEach((f,i)=>{[-det,det].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();
+    o.type=type;o.frequency.value=f;o.detune.value=d+i;l.frequency.value=4.2+i*.37;lg.gain.value=f*.004;l.connect(lg);lg.connect(o.frequency);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att+i*.25);g.gain.setValueAtTime(vol,t+dur-3);g.gain.linearRampToValueAtTime(0,t+dur);
+    o.connect(g);g.connect(lp);o.start(t);l.start(t);o.stop(t+dur+.1);l.stop(t+dur+.1)})});
+}
+A.choir=(dur=16)=>{pad([146.83,220,293.66,369.99,440,587.33,739.99,880],dur,'triangle',.3,2.2,2600);pad([1174.66,1479.98,1760],dur,'sine',.07,4,6000,9);
+  [587.33,739.99,880,1174.66,1479.98].forEach((f,i)=>A.blip(f,3.5,'sine',.22,0,2.4+i*.42))};
+A.dread=(dur=14)=>{pad([36.71,38.89,55,58.27,77.78],dur,'sawtooth',.5,3,210,14);pad([466.16,493.88,698.46],dur,'sine',.05,6,1200,22);
+  if(AC&&!muted)for(let i=0;i<dur-1;i+=Math.max(.42,1.15-i*.06)){A.blip(52,.16,'sine',1,-20,i);A.blip(48,.2,'sine',.8,-18,i+.19)}};
+A.scream=()=>{[1244,1109,932,622].forEach((f,i)=>A.blip(f,1.9,'sawtooth',.5,-f+50+i*9));A.thud(1.4,5200,1.8,'bandpass');A.thud(1.3,300,2.4);A.blip(40,2.6,'sine',1.2,-12)};
+A.laugh=()=>{for(let i=0;i<7;i++)A.blip(118-i*7,.22,'sawtooth',.55,-34,i*.21)};
+A.duck=v=>{duck=v;applyVol()};
+/* where the radio is: which song, how many seconds in — the game listens for each song's moment */
+A.radioPos=()=>{
+  if(playing&&ready){try{return{i:ti,t:yt.getCurrentTime(),at:TRACKS[ti].vibe}}catch(e){}}
+  if(!AC||!started)return null;let t=(AC.currentTime-t0)%787;
+  for(let i=0;i<3;i++){const d=[254,280,253][i];if(t<d)return{i,t,at:TRACKS[i].vibe};t-=d}return null};
 
 /* fallback: only if the radio really cannot reach YouTube */
 function startSynth(){
@@ -61,14 +80,16 @@ function stopSynth(){synthOn=false;clearTimeout(synthTimer);if(mus)mus.gain.setT
 /* ── the radio ──
    start = seconds skipped at the beginning; cut = seconds dropped from the end
    (so station idents / "listen to …" outros are never heard). FADE = fade-out length. */
-const TRACKS=[{id:'5_FeK91k2cQ',start:0,cut:9},{id:'BWdekh6Jt4g',start:0,cut:9},{id:'Ef1nJWtkprU',start:0,cut:0}];
+/* vibe = the second each song reaches the moment the hero cannot stand outside of
+   (1: "you really hurt me" · 2: the "pa pa pa pa" near the end · 3: the verse where About Today gives way) */
+const TRACKS=[{id:'5_FeK91k2cQ',start:0,cut:9,vibe:150},{id:'BWdekh6Jt4g',start:0,cut:9,vibe:205},{id:'Ef1nJWtkprU',start:0,cut:0,vibe:103}];
 const FADE=2.5;
-// fine-tune by ear without editing: add ?cut1=12&cut2=6 (seconds) to the page address
-{const q=new URLSearchParams(location.search);TRACKS.forEach((t,i)=>{const c=parseFloat(q.get('cut'+(i+1))),st=parseFloat(q.get('start'+(i+1)));if(c>=0)t.cut=c;if(st>=0)t.start=st})}
-let yt=null,ready=false,playing=false,ti=0,fade=1,started=false;const bad=new Set();
+// fine-tune by ear without editing: add ?cut1=12&cut2=6&vibe1=150&vibe2=205&vibe3=103 (seconds) to the page address
+{const q=new URLSearchParams(location.search);TRACKS.forEach((t,i)=>{const c=parseFloat(q.get('cut'+(i+1))),st=parseFloat(q.get('start'+(i+1)));if(c>=0)t.cut=c;if(st>=0)t.start=st;const vb=parseFloat(q.get('vibe'+(i+1)));if(vb>=0)t.vibe=vb})}
+let yt=null,ready=false,playing=false,ti=0,fade=1,started=false,duck=1,t0=0;const bad=new Set();
 function applyVol(){const v=muted?0:musicVol;
   if(mus&&synthOn)mus.gain.setTargetAtTime(v*.9,AC.currentTime,.4);
-  if(yt&&ready){try{yt.setVolume(v*100*fade)}catch(e){}}}
+  if(yt&&ready){try{yt.setVolume(v*100*fade*duck)}catch(e){}}}
 function setTitle(s){$('rtitle').textContent=s;$('rtitle').title=s}
 function fail(why){if(playing)return;setTitle(why||'YouTube is blocked on this page — humming instead');startSynth()}
 function next(){
@@ -79,7 +100,7 @@ function next(){
 }
 A.startRadio=()=>{
   if(started){try{yt&&ready&&yt.playVideo()}catch(e){}return}
-  started=true;setTimeout(()=>{if(!playing)fail()},10000);
+  started=true;t0=AC?AC.currentTime:0;setTimeout(()=>{if(!playing)fail()},10000);
   window.onYouTubeIframeAPIReady=()=>{
     try{yt=new YT.Player('ytp',{width:220,height:220,videoId:TRACKS[0].id,
       playerVars:{start:TRACKS[0].start,autoplay:1,controls:0,disablekb:1,playsinline:1,rel:0,iv_load_policy:3,origin:location.origin},

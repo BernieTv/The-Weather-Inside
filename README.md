@@ -21,6 +21,16 @@ The Weather Inside is a horde shooter rendered as a moving oil painting. The ene
 - **A night that turns to dawn** the longer you survive
 - A hand-built city square: fountain, lampposts, autumn trees, kiosks, parked cars, burning barrels, puddles
 
+## Moments
+
+- **The song's moment.** Once per song, when the radio reaches a particular line, the hero catches it.
+  - *Maybe The Fleas*, at "you really hurt me": 13 seconds invincible, faster, and anything he runs into is destroyed.
+  - *Carrion*, at the "pa pa pa pa" near the end: the same.
+  - *About Today*, at the second verse: he sits down and grieves for 10 seconds. He cannot move or fire, and enemies can hurt him, but grief cannot take the last point of morale. Afterwards catharsis is fully charged.
+  - The timestamps are estimates (150 s, 205 s, 103 s). Tune them by ear with `?vibe1=150&vibe2=205&vibe3=103` in the address.
+- **Five minutes.** The rain stops and someone comes down from above. Every thought in sight dissolves into light, he speaks, and he leaves the hero the holy plasma gun for 30 seconds. Then the hero sits on the wet stones and cries for 10 seconds, untouchable, while the enemies wait at the edge of the light.
+- **Ten minutes.** Every lamp goes out and something rises from under the square with an offer: three machines that cannot be hurt, for the part of you that minds. Accept, and the hero changes: double damage, morale becomes a thirst that drains and is fed only by kills, and the dawn goes back down. Or say no.
+
 ## Controls
 
 | Input | Action |
@@ -28,6 +38,7 @@ The Weather Inside is a horde shooter rendered as a moving oil painting. The ene
 | `W` `A` `S` `D` | Move |
 | Mouse | Aim, hold to fire |
 | `Space` / right click | Dash |
+| `Shift` | Dive: a slow-motion leap in your movement direction, firing faster in the air (optional) |
 | `1`–`4` / mouse wheel / `Q` | Switch weapon |
 | `F` | Catharsis (when the meter is full) |
 | `P` / `Esc` | Pause |
