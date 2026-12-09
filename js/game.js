@@ -220,6 +220,8 @@ function catharsis(){
 
 /* ───────── the song's moment · the dive · the two visitors ───────── */
 G.WHO['THE LIGHT']='#fff3c8';G.WHO['UNDER THE SQUARE']='#ff3b2f';
+// TESTING VALUES: the real design is 300 (five minutes) and 600 (ten minutes)
+const CHRIST_AT=120,DEVIL_AT=240;
 const BLOOD=['#8f1a14','#c22a1a','#5a0c0c','#3a0606'];
 const VB=[
   {k:'rage',len:13,t:'“YOU REALLY HURT ME”',who:'STUBBORNNESS',l:'There it is. That line. It goes through you like the tram — and you are STILL STANDING. Nothing can touch you while it plays. Run at them.',
@@ -257,7 +259,7 @@ function events(dt){
       else{p.cath=p.cathNeed;heal(p.maxhp*.25);breather();p.inv=1.5;A.chime()}
       vibe=null}}
   // five minutes: the one from above
-  if(quiet&&!done.christ&&T>=300){done.christ=1;ev={k:'christ',t:0,x:p.x+70,y:p.y-30,s:0,h:700,a:0};A.choir(23);
+  if(quiet&&!done.christ&&T>=CHRIST_AT){done.christ=1;ev={k:'christ',t:0,x:p.x+70,y:p.y-30,s:0,h:700,a:0};A.choir(23);
     say('THE SQUARE','The rain stops. It does not ease off — it stops, like a hand lifted from a piano.',true)}
   if(ev&&ev.k==='christ'){const t=(ev.t+=dt);lock=freeze=t<14.6;p.god=true;holyL=Math.min(1,holyL+dt*.45);
     ev.h=t<5?720*Math.pow(1-t/5,2):t>15.6?(t-15.6)*(t-15.6)*110:0;ev.a=clamp(t/2,0,1)*clamp((19.6-t)/1.6,0,1);
@@ -284,7 +286,7 @@ function events(dt){
       say('STUBBORNNESS','You wipe your face with a wet sleeve, which helps nothing. You stand up anyway. Lighter. Embarrassingly lighter.',true)}}
   else if(!(ev&&ev.k==='christ')&&!(p.holy>0))holyL=Math.max(0,holyL-dt*.3);
   // ten minutes: the one from under the square
-  if(quiet&&!done.devil&&T>=600){done.devil=1;ev={k:'devil',t:0,s:0};pit={x:p.x,y:p.y-84,o:0,r:0};A.duck(.2);A.dread(16);mouse.down=false;
+  if(quiet&&!done.devil&&T>=DEVIL_AT){done.devil=1;ev={k:'devil',t:0,s:0};pit={x:p.x,y:p.y-84,o:0,r:0};A.duck(.2);A.dread(16);mouse.down=false;
     say('THE SQUARE','Every lamp on the square goes out. Not one after another. All of them, like a held breath.',true)}
   if(ev&&ev.k==='devil'){const t=(ev.t+=dt);lock=scare=true;p.god=true;darkL=Math.min(1,darkL+dt*.7);ev.look=-Math.PI/2+.01;
     if(t>3.4){if(!ev.crack){ev.crack=1;A.boom(1.5);A.thunder();shake=18}pit.o=Math.min(1,pit.o+dt*.45);shake=Math.max(shake,1.5+pit.o*2.5);
@@ -317,9 +319,9 @@ function openPact(){
   $('cText').innerHTML=[`“${kills} of them. I counted. I have been directly beneath you the whole night, walking where you walked.”`,
     '“He was kind to you. He gave you thirty seconds, and then he gave you back your own two shaking hands. I thought that was a little cruel.”',
     '“I have three machines. They do not tire. They do not grieve. Nothing out here can hurt them. And all I ask for is the part of you that <i>minds</i>.”',
-    'The hand is held out, palm up. It is very patient. It is the most patient thing you have ever seen.'].map(l=>`<p>${l}</p>`).join('');
+    'The hand is held out, palm up. You look for the word “no” and find that it was the first thing he took.'].map(l=>`<p>${l}</p>`).join('');
   const box=$('cOpts');box.innerHTML='';box._c=null;box._close=false;
-  [['VISCERA','Take the hand.',1],['TENDERNESS','“No. I would like to keep the part that minds.”',0]].forEach((o,i)=>{const b=document.createElement('button');b.className='opt';
+  [['VISCERA','Take the hand. (You were always going to.)',1]].forEach((o,i)=>{const b=document.createElement('button');b.className='opt';
     b.innerHTML=`<span class="k">${i+1}.</span> <span class="sk" style="color:${G.WHO[o[0]]}">[${o[0]}]</span> ${o[1]}`;b.onclick=()=>pact(o[2]);box.appendChild(b)});
   $('oCall').classList.add('show');A.blip(55,1.6,'sawtooth',.5,-20);
 }
