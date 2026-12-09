@@ -221,7 +221,7 @@ function catharsis(){
 /* ───────── the song's moment · the dive · the two visitors ───────── */
 G.WHO['THE LIGHT']='#fff3c8';G.WHO['UNDER THE SQUARE']='#ff3b2f';
 // TESTING VALUES: the real design is 300 (five minutes) and 600 (ten minutes)
-const CHRIST_AT=120,DEVIL_AT=240;
+const CHRIST_AT=120,DEVIL_AT=180;
 const BLOOD=['#8f1a14','#c22a1a','#5a0c0c','#3a0606'];
 const VB=[
   {k:'rage',len:13,t:'“YOU REALLY HURT ME”',who:'STUBBORNNESS',l:'There it is. That line. It goes through you like the tram — and you are STILL STANDING. Nothing can touch you while it plays. Run at them.',
